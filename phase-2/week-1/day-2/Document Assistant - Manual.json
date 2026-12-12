@@ -1,0 +1,151 @@
+{
+  "name": "Document Assistant - Manual",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -304,
+        -144
+      ],
+      "id": "c3dbd8b3-6fc3-4dc9-bde6-c53ac8a3b3f0",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/Users/YOUR_USERNAME/.n8n-files/AcmeDesk-Ticket-API-Quick-Guide.pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        -80,
+        -144
+      ],
+      "id": "009a6247-e3be-47a4-af09-b2e9554b1066",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        144,
+        -144
+      ],
+      "id": "cf748cc6-5b00-4187-bf56-b2ead1aeaa90",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=DOCUMENT:\n{{ $json.text }}\n\nQUESTION:\nHow long does a token last?",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a Document QA assistant. Answer using ONLY the DOCUMENT given by the user. Do not use outside knowledge. If the answer is not in the DOCUMENT, reply exactly: \"I could not find this in the uploaded document.\" Keep answers short and factual.\n\nIf the user only greets you (for example \"hi\" or \"hey\"), reply: \"Hi! I am Spark, your Document Assistant. Ask me anything about the AcmeDesk Ticket API Quick Guide and I will answer only from that document.\""
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        368,
+        -144
+      ],
+      "id": "1556ac13-43d2-428c-99da-6bb57b111819",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-opus-5",
+          "mode": "list",
+          "cachedResultName": "Claude Opus 5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        440,
+        88
+      ],
+      "id": "0077b949-a6bd-422a-9a88-40dd57b26c94",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "CnHaZ5E12XMkqSOc",
+          "name": "Anthropic account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "33a0fce6-6d16-4dc5-98a5-e6379d36ef64",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a6ae370cd0a4268958e61fae00780ad913afe29986cfc435066cb23325c7cb03"
+  },
+  "nodeGroups": [],
+  "id": "a4nL8pEaYSBuYJ0J",
+  "tags": []
+}

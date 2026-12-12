@@ -1,0 +1,172 @@
+{
+  "name": "Document Assistant - Chat",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -304,
+        192
+      ],
+      "id": "6dd43632-d1cf-458e-8c3a-d196eee38e3b",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/Users/YOUR_USERNAME/.n8n-files/AcmeDesk-Ticket-API-Quick-Guide.pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        -80,
+        -144
+      ],
+      "id": "9670fd88-ef9a-4010-a27c-d6b78960c12f",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        144,
+        -144
+      ],
+      "id": "3bf41ce9-f8a0-4e2d-9ee8-d680a4d9f0d0",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=DOCUMENT:\n{{ $json.text }}\n\nQUESTION:\n{{ $('When chat message received').item.json.chatInput }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a Document QA assistant. Answer using ONLY the DOCUMENT given by the user. Do not use outside knowledge. If the answer is not in the DOCUMENT, reply exactly: \"I could not find this in the uploaded document.\" Keep answers short and factual.\n\nIf the user only greets you (for example \"hi\" or \"hey\"), reply: \"Hi! I am Spark, your Document Assistant. Ask me anything about the AcmeDesk Ticket API Quick Guide and I will answer only from that document.\""
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        368,
+        -144
+      ],
+      "id": "eb96eec6-dd23-4090-8dc6-54d5e11a9590",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-opus-5",
+          "mode": "list",
+          "cachedResultName": "Claude Opus 5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        448,
+        96
+      ],
+      "id": "f2b58211-9647-47fe-be2c-582fd0d04518",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "CnHaZ5E12XMkqSOc",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi! I'm Spark, your Document Assistant. Ask me anything about the AcmeDesk Ticket API Quick Guide, and I'll answer only from that document.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -304,
+        -144
+      ],
+      "id": "a7fed2a4-10d0-4a40-a4e7-8d4896a98e08",
+      "name": "When chat message received",
+      "webhookId": "553bf23f-0f5f-43ca-b28e-1dca69f7c9f5"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        []
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d42bece1-f050-44cc-bb63-08f3ad6e4fa5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a6ae370cd0a4268958e61fae00780ad913afe29986cfc435066cb23325c7cb03"
+  },
+  "nodeGroups": [],
+  "id": "XtEhSBH70pyk61Q4",
+  "tags": []
+}
